@@ -1,0 +1,80 @@
+.a13n-chan-track {
+  --a13n-chan-size: 104px;
+  --a13n-chan-pace: 14s;
+  --a13n-chan-step: 0.72s;
+  position: absolute;
+  inset: auto max(12px, env(safe-area-inset-right)) max(112px, calc(env(safe-area-inset-bottom) + 98px)) auto;
+  width: min(300px, calc(100% - 24px));
+  height: var(--a13n-chan-size);
+  pointer-events: none;
+}
+
+.a13n-chan-track[data-mood="busy"] {
+  --a13n-chan-pace: 9s;
+  --a13n-chan-step: 0.48s;
+}
+
+.a13n-chan-pet {
+  position: absolute;
+  left: 0;
+  width: var(--a13n-chan-size);
+  height: 100%;
+  animation: a13n-chan-traverse var(--a13n-chan-pace) linear infinite;
+}
+
+.a13n-chan-art {
+  width: 100%;
+  height: 100%;
+  animation: a13n-chan-direction var(--a13n-chan-pace) steps(1, end) infinite;
+}
+
+.a13n-chan-art::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("a13n-walk.png") 0 0 / 200% 200% no-repeat;
+  animation: a13n-chan-gait var(--a13n-chan-step) steps(1, end) infinite;
+}
+
+.a13n-chan-track[data-mood="waiting"] .a13n-chan-pet {
+  animation-play-state: paused;
+}
+
+.a13n-chan-track[data-mood="waiting"] .a13n-chan-art {
+  animation-play-state: paused;
+}
+
+.a13n-chan-track[data-mood="waiting"] .a13n-chan-art::before {
+  background: url("a13n-idle.png") center bottom 7px / 94% 94% no-repeat;
+  animation: none;
+}
+
+@keyframes a13n-chan-traverse {
+  0%, 100% { left: 0; }
+  50% { left: calc(100% - var(--a13n-chan-size)); }
+}
+
+@keyframes a13n-chan-direction {
+  0% { transform: scaleX(1); }
+  50% { transform: scaleX(-1); }
+}
+
+@keyframes a13n-chan-gait {
+  0%, 100% { background-position: 0 0; }
+  25% { background-position: 100% 0; }
+  50% { background-position: 0 100%; }
+  75% { background-position: 100% 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a13n-chan-track .a13n-chan-pet,
+  .a13n-chan-track .a13n-chan-art,
+  .a13n-chan-track .a13n-chan-art::before {
+    animation: none;
+  }
+
+  .a13n-chan-track .a13n-chan-art::before {
+    background: url("a13n-idle.png") center bottom 7px / 94% 94% no-repeat;
+  }
+}
