@@ -1,6 +1,6 @@
 # a13n-chan
 
-a13n-chan (a13n 娘) is a chibi companion and a runnable example of a frontend-only App Plugin for [a13n Harness UI](https://github.com/converge-ai-labs/agent-foundation). She patrols the bottom-right of the owner WebUI, walks faster while a Run is active, and stops when the host or focused Thread is waiting for input.
+a13n-chan (a13n 娘) is a chibi companion and a runnable example of a frontend-only App Plugin for [a13n Harness UI](https://github.com/converge-ai-labs/agent-foundation). She walks along the bottom edge of the owner WebUI, settles to read or search while an Agent works, and falls asleep when the WebUI is quiet.
 
 <img src="src/a13n_chan/static/a13n-idle.png" alt="a13n-chan with her indigo a13n hair clip and checkpoint pouch" width="220">
 
@@ -29,13 +29,29 @@ app_plugins:
       enabled: false
 ```
 
-The overlay lets clicks pass through and shows the standing sprite when the browser requests reduced motion.
+Click the companion to see an animated reaction. One mouse reaction playfully follows your live pointer for a moment. Drag her with the mouse or touch. She flails when lifted and settles back into her current activity after landing. After seven seconds without a click or key press she stands still. After 90 seconds she sleeps. A new input or an active Run wakes her. The rest of the overlay lets clicks pass through. Reduced-motion settings disable autonomous movement and replace sprite loops with their first frames.
+
+## Activity mapping
+
+The [Harness UI activity bridge](https://github.com/converge-ai-labs/agent-foundation/blob/d5a28b98b114d6548f12aa5b76e97b65201a09b3/frontend/apps/a13n-harness-ui/src/app-plugins/host-activity.ts) exposes the overall state (`idle`, `busy`, `waiting`), counts and IDs of running and waiting root Threads, and the focused Thread's phase. It can also return the current tool name, unread Inbox count, data freshness, and loading or error information.
+
+| Signal | Companion |
+| --- | --- |
+| Focused Thread is `preparing` or `running_tool` | Searches in place with a magnifier |
+| Focused Thread is `thinking` or host is `busy` with no more specific focused phase | Sits and turns pages |
+| Focused Thread is `streaming` | Turns pages faster |
+| Focused Thread is `waiting_input` or host is `waiting` without a more specific focused phase | Stands and displays an ellipsis |
+| Focused Thread is `error` and the host is otherwise idle with fresh status | Stands and displays an alert |
+| No activity, or activity data is unavailable | Walks, stands, then sleeps on the local inactivity timer |
+
+Dragging, landing, and click reactions temporarily take priority over the host pose. Magnifier art is used for any tool call. HUI exposes the tool name for narrower mappings, while a tool call alone does not identify a search. A stale session can still have a cached snapshot. Loading without a signal uses the local idle cycle. The activity hook has no dedicated completion phase. For a one-shot celebration, `useHostEvents()` can observe a root operation's `notice.status` and `receipt_id`. The focused Thread in `useHostContext()` also exposes its latest completion and execution status, including cancellation. These signals can support separate completion, suspension, or cancellation reactions. Sleep is local to the companion.
 
 ## Read the example
 
 - [App manifest](src/a13n_chan/__init__.py) declares the packaged frontend via the `a13n_harness_ui.app_plugins` entry point.
 - [Overlay module](src/a13n_chan/static/index.js) registers a single component and reads host activity through `@a13n/harness-ui`.
-- [Sprite stylesheet](src/a13n_chan/static/overlay.css) plays the 2×2 transparent PNG and mirrors it on the return trip.
+- [Activity mapping](src/a13n_chan/static/activity.js) turns the host snapshot and focused phase into a pose.
+- [Sprite stylesheet](src/a13n_chan/static/overlay.css) plays the transparent walking, activity, and reaction sheets.
 
 The host supplies React, activity data, owner-only asset serving, and overlay placement. The wheel includes the ready-to-serve ESM, CSS, and PNGs. Build the wheel and source distribution with `uv build`. Use the same quickstart with a built wheel in place of `--with .` to try the installed artifact.
 
