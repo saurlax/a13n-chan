@@ -10,6 +10,7 @@ import {
   useState,
 } from "@a13n/harness-ui";
 import { activityPose } from "./activity.js";
+import { useStrawberryEffects } from "./strawberry-effects.js";
 
 const PATROL_MS = 7_000;
 const SLEEP_MS = 90_000;
@@ -57,8 +58,15 @@ function useQuietPose(active) {
 
 function Companion() {
   const activity = activityPose(useHostActivity());
-  const { language } = useHostContext();
+  const { language, skin } = useHostContext();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const forcedColors = useMediaQuery("(forced-colors: active)");
+  useStrawberryEffects(
+    skin?.appId === "a13n-chan" &&
+    skin.themeId === "strawberry-letter" &&
+    !reducedMotion &&
+    !forcedColors
+  );
   const quiet = useQuietPose(Boolean(activity));
   const [interaction, setInteraction] = useState(null);
   const [reaction, setReaction] = useState(null);

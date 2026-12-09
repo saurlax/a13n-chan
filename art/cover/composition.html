@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>a13n-chan README cover</title>
+  <style>
+    body {
+      margin: 0;
+      background: #fef3f5;
+    }
+
+    /* Preview at 1600 × 1000 when exporting cover.webp. */
+    .cover {
+      position: relative;
+      width: min(100%, 1600px);
+      aspect-ratio: 8 / 5;
+      margin-inline: auto;
+      overflow: hidden;
+      container-type: inline-size;
+    }
+
+    .paper,
+    .wordmark,
+    .tagline,
+    .window,
+    .companion {
+      position: absolute;
+      margin: 0;
+    }
+
+    .paper {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .wordmark {
+      top: 1.8%;
+      left: 23%;
+      width: 54%;
+      z-index: 2;
+    }
+
+    .lettering {
+      display: block;
+      width: 100%;
+    }
+
+    .asterisk {
+      position: absolute;
+      top: 14%;
+      left: 50%;
+      width: 18.5%;
+      translate: -50%;
+      rotate: -7deg;
+      filter: drop-shadow(0 0.35cqw 0.35cqw #84306d55);
+    }
+
+    .tagline {
+      inset: 26.5% 0 auto;
+      text-align: center;
+      color: #663953;
+      font:
+        700 2.05cqw/1.2 "Avenir Next",
+        "Arial Rounded MT Bold",
+        system-ui,
+        sans-serif;
+    }
+
+    .window {
+      top: 33.5%;
+      left: 9.5%;
+      width: 70%;
+      overflow: hidden;
+      border: 0.24cqw solid #fff8fb;
+      border-radius: 2cqw;
+      background: #fbedf5;
+      box-shadow:
+        0 0 0 0.12cqw #dfa7c7,
+        0 1.6cqw 4cqw #84466737;
+    }
+
+    .window-bar {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 2.7cqw;
+      color: #623b57;
+      font:
+        700 0.93cqw/1 system-ui,
+        sans-serif;
+      background: linear-gradient(#fff8fb, #f5dfef);
+      border-bottom: 0.08cqw solid #ecd4e4;
+    }
+
+    .window-dots {
+      position: absolute;
+      left: 1.34cqw;
+      width: 0.65cqw;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #ed93ad;
+      box-shadow:
+        1.02cqw 0 #f1cd83,
+        2.04cqw 0 #bca0e5;
+    }
+
+    .screen {
+      display: block;
+      width: 100%;
+    }
+
+    .companion {
+      top: 34%;
+      left: 59%;
+      width: 39%;
+      transform: scaleX(-1);
+      filter: drop-shadow(0 0 0.19cqw #fff)
+        drop-shadow(0.25cqw 1cqw 0.75cqw #582a7050);
+    }
+  </style>
+  <main class="cover" aria-label="a13n-chan README cover">
+    <img class="paper" src="strawberry-paper.webp" alt="" />
+    <h1 class="wordmark">
+      <img class="lettering" src="arched-lettering.webp" alt="a13n-chan" />
+      <!-- Cover treatment of the original a13n-logo.svg. -->
+      <img class="asterisk" src="rounded-asterisk.webp" alt="" />
+    </h1>
+    <p class="tagline">A little company while you work.</p>
+    <figure class="window">
+      <figcaption class="window-bar">
+        <span class="window-dots" aria-hidden="true"></span>
+        Harness WebUI
+      </figcaption>
+      <img
+        class="screen"
+        src="strawberry-webui.webp"
+        alt="A Harness WebUI chat in the Strawberry Letter theme"
+      />
+    </figure>
+    <img
+      class="companion"
+      src="../../src/a13n_chan/static/a13n-idle.png"
+      alt="a13n-chan with an indigo asterisk hair clip"
+    />
+  </main>
+</html>
