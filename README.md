@@ -2,7 +2,7 @@
 
 ![Strawberry Letter cover with a13n-chan, an arched wordmark with the a13n asterisk, and a themed Harness WebUI chat](art/cover/cover.webp)
 
-**a13n-pet** is a multi-pet desktop companion and manager App Plugin for [a13n Harness UI](https://github.com/converge-ai-labs/agent-foundation), with **a13n-chan (a13n 娘)** built in as the default pet. Place one or more companions along the bottom edge of the owner WebUI, manage them from the sidebar **Pets / 宠物** page, and pair them with the **Strawberry Letter** theme.
+**a13n-pet** is a multi-pet desktop companion and manager App Plugin for [a13n Harness UI](https://github.com/converge-ai-labs/agent-foundation), with **a13n-chan** built in as the default pet. Place one or more companions along the bottom edge of the owner WebUI, manage them from the sidebar **Pets** page, and pair them with the **Strawberry Letter** theme.
 
 ## Try it
 
@@ -12,18 +12,12 @@ Requires Python 3.13 or newer. The plugin runs on Harness UI 0.54.x, and the Str
 uv tool run --python 3.13 --from 'a13n-harness-ui==0.54.0' --with . a13n-harness-ui webui
 ```
 
-Open the local URL printed by Harness UI and sign in as the owner. **a13n-chan** appears on the main WebUI by default, and a **Pets / 宠物** entry appears in the left sidebar.
+Open the local URL printed by Harness UI and sign in as the owner. **a13n-chan** appears on the main WebUI by default, and a **Pets** entry appears in the left sidebar.
 
 For a uv tool installation built from the Agent Foundation checkout, install the plugin into the tool's existing environment and restart the WebUI:
 
 ```sh
 uv pip install --python "$(uv tool dir)/a13n-harness-ui/bin/python" --no-deps .
-```
-
-If you previously installed the old `a13n-chan` package into that environment, uninstall it first to avoid loading both:
-
-```sh
-uv pip uninstall --python "$(uv tool dir)/a13n-harness-ui/bin/python" a13n-chan
 ```
 
 To disable the App, add this to your Harness UI configuration and restart:
@@ -37,7 +31,7 @@ app_plugins:
 
 ## Sidebar Pet manager & multi-pet support
 
-Open **Pets / 宠物** in the sidebar (also reachable from **Settings → Apps → Pets**) to:
+Open **Pets** in the sidebar (also reachable from **Settings → Apps → Pets**) to:
 
 - **Place multiple pets**: Add multiple pet instances to the workbench at once, or temporarily hide the overlay without disabling the plugin.
 - **Customize each pet**: Edit nicknames, adjust size (`72px–180px`), pick a resting anchor (`left` / `center` / `right`), toggle autonomous patrol, and toggle Agent activity sync per pet.
@@ -76,7 +70,7 @@ The [Harness UI activity bridge](https://github.com/converge-ai-labs/agent-found
 ## Architecture
 
 - [App manifest](src/a13n_pet/__init__.py) declares the `a13n-pet` App Plugin via the `a13n_harness_ui.app_plugins` entry point.
-- [Plugin entry](src/a13n_pet/static/index.js) registers the sidebar item (`Pets / 宠物`), management page, settings view, and overlay stage.
+- [Plugin entry](src/a13n_pet/static/index.js) registers the sidebar item (`Pets`), management page, settings view, and overlay stage.
 - [Pet catalog](src/a13n_pet/static/catalog.js) defines the species pack registry (`a13n-chan` default pack under `src/a13n_pet/static/pets/a13n-chan/`).
 - [Pet store](src/a13n_pet/static/store.js) persists multi-pet state via `app.storage`, syncs across views/tabs, and provides a live command & runtime pose bus.
 - [Overlay stage](src/a13n_pet/static/stage.js) renders all visible pet instances with drag, patrol, reactions, sleep, and host activity mapping.
