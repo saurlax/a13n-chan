@@ -30,7 +30,7 @@
   --harness-theme-color: #fff9fc;
   --elevation-overlay: 0 0 0 1px var(--border), 0 10px 28px -8px #70356636;
   --elevation-floating: 0 0 0 1px var(--border), 0 20px 48px -12px #70356645;
-  --chan-button-glaze: linear-gradient(160deg, #b8477e, #953365 85%);
+  --pet-button-glaze: linear-gradient(160deg, #b8477e, #953365 85%);
 }
 
 :root[data-skin="a13n-pet:strawberry-letter"] [data-harness-region="shell"] {
@@ -86,7 +86,7 @@
       :disabled,
       [aria-disabled="true"]
     ) {
-    background-image: var(--chan-button-glaze);
+    background-image: var(--pet-button-glaze);
 
     &:not(:focus-visible) {
       box-shadow:
@@ -135,7 +135,7 @@
       border-color 150ms ease-out,
       box-shadow 150ms ease-out;
 
-    &:is(:active, [data-chan-pressing]) {
+    &:is(:active, [data-pet-pressing]) {
       scale: 0.91 0.83;
       transition:
         scale 85ms ease-out,
@@ -161,7 +161,7 @@
     inset: -8px;
     border: 1.5px solid #e994be;
     border-radius: 50%;
-    animation: a13n-chan-flower-ring 340ms ease-out both;
+    animation: a13n-pet-flower-ring 340ms ease-out both;
   }
 
   .a13n-pet-flower-burst > span {
@@ -171,7 +171,7 @@
     width: 9px;
     height: 12px;
     border-radius: 78% 22% 68% 40%;
-    animation: a13n-chan-flower-drift 580ms both;
+    animation: a13n-pet-flower-drift 580ms both;
   }
 
   .a13n-pet-flower-burst > [data-shape="star"] {
@@ -196,7 +196,7 @@
   }
 }
 
-@keyframes a13n-chan-flower-ring {
+@keyframes a13n-pet-flower-ring {
   from {
     opacity: 0.85;
     scale: 0.45;
@@ -207,23 +207,23 @@
   }
 }
 
-@keyframes a13n-chan-flower-drift {
+@keyframes a13n-pet-flower-drift {
   0% {
     opacity: 0;
-    rotate: var(--chan-angle);
+    rotate: var(--pet-angle);
     scale: 0.45;
     animation-timing-function: cubic-bezier(0.1, 0.72, 0.25, 1);
   }
   45% {
     opacity: 1;
-    translate: var(--chan-drift-x) var(--chan-drift-y);
-    rotate: calc(var(--chan-angle) + 40deg);
+    translate: var(--pet-drift-x) var(--pet-drift-y);
+    rotate: calc(var(--pet-angle) + 40deg);
     scale: 1;
   }
   100% {
     opacity: 0;
-    translate: calc(var(--chan-drift-x) * 1.1) calc(var(--chan-drift-y) + 16px);
-    rotate: calc(var(--chan-angle) + 94deg);
+    translate: calc(var(--pet-drift-x) * 1.1) calc(var(--pet-drift-y) + 16px);
+    rotate: calc(var(--pet-angle) + 94deg);
     scale: 0.65;
   }
 }
@@ -240,7 +240,7 @@
 
 @media (max-width: 640px) {
   :root[data-skin="a13n-pet:strawberry-letter"] [data-main-composer] {
-    anchor-name: --chan-composer;
+    anchor-name: --pet-composer;
   }
 
   /* The companion's runway ends above the editor on compact chat layouts. */
@@ -248,7 +248,7 @@
     .a13n-pet-stage {
     position: fixed;
     bottom: calc(116px + env(safe-area-inset-bottom, 0px));
-    bottom: calc(anchor(--chan-composer top, 116px) + 8px);
+    bottom: calc(anchor(--pet-composer top, 116px) + 8px);
   }
 
   :root[data-skin="a13n-pet:strawberry-letter"] .a13n-pet-actor {

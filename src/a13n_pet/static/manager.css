@@ -152,19 +152,19 @@
 }
 
 .a13n-pet-dot[data-tone="active"] {
-  background: #30a46c;
+  background: var(--success, #30a46c);
 }
 
 .a13n-pet-dot[data-tone="busy"] {
-  background: #3e63dd;
+  background: var(--info, #3e63dd);
 }
 
 .a13n-pet-dot[data-tone="warn"] {
-  background: #e59400;
+  background: var(--warning, #e59400);
 }
 
 .a13n-pet-dot[data-tone="error"] {
-  background: #e5484d;
+  background: var(--destructive, #e5484d);
 }
 
 .a13n-pet-empty {

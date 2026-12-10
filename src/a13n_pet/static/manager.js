@@ -8,6 +8,7 @@ import {
   SettingsSection,
   Switch,
   useApp,
+  useEffect,
   useHostActions,
   useHostContext,
   useState,
@@ -155,7 +156,7 @@ function PetEditModal({
               { className: "a13n-pet-avatar" },
               createElement("img", {
                 src: app.assetUrl(species.sprites.idle),
-                alt: speciesName(species, language),
+                alt: "",
               }),
             ),
             createElement(
@@ -279,7 +280,11 @@ function PetEditModal({
           ),
           createElement(
             "div",
-            { className: "a13n-pet-pills" },
+            {
+              className: "a13n-pet-pills",
+              role: "group",
+              "aria-label": t(language, "Anchor", "位置"),
+            },
             ANCHOR_OPTIONS.map((option) =>
               createElement(
                 Button,
@@ -287,6 +292,7 @@ function PetEditModal({
                   key: option.value,
                   size: "xs",
                   variant: pet.anchor === option.value ? "default" : "outline",
+                  "aria-pressed": pet.anchor === option.value,
                   onClick: () => onUpdate(pet.id, { anchor: option.value }),
                 },
                 zh ? option.zh : option.en,
@@ -356,7 +362,7 @@ function AddPetModal({ open, language, onClose, onAdd }) {
             { className: "a13n-pet-avatar" },
             createElement("img", {
               src: app.assetUrl(species.sprites.idle),
-              alt: speciesName(species, language),
+              alt: "",
             }),
           ),
           createElement(
@@ -420,7 +426,11 @@ function PreferencesModal({
         ),
         createElement(
           "div",
-          { className: "a13n-pet-pills" },
+          {
+            className: "a13n-pet-pills",
+            role: "group",
+            "aria-label": t(language, "Auto-sleep", "自动休眠"),
+          },
           SLEEP_PRESETS.map((preset) =>
             createElement(
               Button,
@@ -429,6 +439,7 @@ function PreferencesModal({
                 size: "xs",
                 variant:
                   state.sleepAfterMs === preset.value ? "default" : "outline",
+                "aria-pressed": state.sleepAfterMs === preset.value,
                 onClick: () => onSetSleepAfterMs(preset.value),
               },
               zh ? preset.zh : preset.en,
@@ -478,6 +489,16 @@ export function PetManagerPage() {
 
   const editingPet = state.pets.find((pet) => pet.id === editingId) ?? null;
 
+  useEffect(() => {
+    if (editingId && !editingPet) setEditingId(null);
+  }, [editingId, editingPet]);
+
+  const countLabel = zh
+    ? `${state.pets.length} 只`
+    : state.pets.length === 1
+      ? "1 pet"
+      : `${state.pets.length} pets`;
+
   return createElement(
     "div",
     { className: "a13n-pet-page" },
@@ -490,7 +511,7 @@ export function PetManagerPage() {
         createElement(
           "span",
           { className: "a13n-pet-count" },
-          zh ? `${state.pets.length} 只` : `${state.pets.length} pets`,
+          countLabel,
         ),
         createElement(
           "div",
@@ -666,7 +687,11 @@ export function PetSettingsView() {
         { label: t(language, "Auto-sleep", "自动休眠") },
         createElement(
           "div",
-          { className: "a13n-pet-pills" },
+          {
+            className: "a13n-pet-pills",
+            role: "group",
+            "aria-label": t(language, "Auto-sleep", "自动休眠"),
+          },
           SLEEP_PRESETS.map((preset) =>
             createElement(
               Button,
@@ -675,6 +700,7 @@ export function PetSettingsView() {
                 size: "xs",
                 variant:
                   state.sleepAfterMs === preset.value ? "default" : "outline",
+                "aria-pressed": state.sleepAfterMs === preset.value,
                 onClick: () => setSleepAfterMs(preset.value),
               },
               zh ? preset.zh : preset.en,

@@ -40,7 +40,7 @@ function makeDefaultPet(speciesId = DEFAULT_SPECIES_ID, language = "en", index =
   };
 }
 
-export function createDefaultState(language = "en") {
+function createDefaultState(language = "en") {
   return {
     version: 1,
     stageVisible: true,

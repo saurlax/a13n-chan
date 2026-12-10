@@ -68,11 +68,14 @@ function useQuietPose(paused, patrolEnabled, sleepAfterMs) {
   return pose;
 }
 
-function anchorX(anchor, maxX, index) {
-  const stagger = index * 78;
+function anchorX(anchor, maxX, bucketIndex) {
+  const stagger = bucketIndex * 78;
   if (anchor === "left") return clamp(18 + stagger, 0, maxX);
   if (anchor === "center") {
-    const offset = index === 0 ? 0 : (index % 2 === 1 ? -1 : 1) * Math.ceil(index / 2) * 78;
+    const offset =
+      bucketIndex === 0
+        ? 0
+        : (bucketIndex % 2 === 1 ? -1 : 1) * Math.ceil(bucketIndex / 2) * 78;
     return clamp(maxX / 2 + offset, 0, maxX);
   }
   return clamp(maxX - 18 - stagger, 0, maxX);
@@ -80,8 +83,7 @@ function anchorX(anchor, maxX, index) {
 
 function PetActor({
   pet,
-  index,
-  stageRef,
+  bucketIndex,
   hostActivity,
   sleepAfterMs,
   reducedMotion,
@@ -104,6 +106,9 @@ function PetActor({
   const pointer = useRef(null);
   const lastReaction = useRef();
   const landing = useRef(null);
+  const bucketIndexRef = useRef(bucketIndex);
+  bucketIndexRef.current = bucketIndex;
+  const mountedAnchor = useRef(null);
 
   const pose =
     interaction ??
@@ -112,8 +117,8 @@ function PetActor({
       ? "sleep"
       : activity ?? (reducedMotion && quiet === "walk" ? "idle" : quiet));
 
-  const spriteStyle = useMemo(() => {
-    const css = {
+  const spriteStyle = useMemo(
+    () => ({
       "--pet-size": `${pet.size}px`,
       "--pet-hitbox-w": String(species.hitboxRatio.width),
       "--pet-hitbox-h": String(species.hitboxRatio.height),
@@ -122,20 +127,26 @@ function PetActor({
       "--pet-sprite-panic": `url("${app.assetUrl(species.sprites.panic)}")`,
       "--pet-sprite-activity": `url("${app.assetUrl(species.sprites.activity)}")`,
       "--pet-sprite-reactions": `url("${app.assetUrl(species.sprites.reactions)}")`,
-    };
-    return css;
-  }, [app, pet.size, species]);
+    }),
+    [app, pet.size, species],
+  );
 
   useEffect(() => {
     setRuntimePose(pet.id, pose);
-    return () => setRuntimePose(pet.id, null);
   }, [pet.id, pose]);
 
+  useEffect(() => () => setRuntimePose(pet.id, null), [pet.id]);
+
+  function stageElement() {
+    return actorRef.current?.parentElement ?? null;
+  }
+
   function bounds() {
-    if (!stageRef.current || !actorRef.current) return { x: 0, lift: 0 };
+    const stageEl = stageElement();
+    if (!stageEl || !actorRef.current) return { x: 0, lift: 0 };
     return {
-      x: Math.max(0, stageRef.current.clientWidth - actorRef.current.offsetWidth),
-      lift: Math.max(0, stageRef.current.clientHeight - actorRef.current.offsetHeight),
+      x: Math.max(0, stageEl.clientWidth - actorRef.current.offsetWidth),
+      lift: Math.max(0, stageEl.clientHeight - actorRef.current.offsetHeight),
     };
   }
 
@@ -155,10 +166,20 @@ function PetActor({
     }
   }
 
-  function moveToAnchor() {
+  function cancelLanding() {
+    if (!landing.current) return;
+    const active = landing.current;
+    landing.current = null;
+    active.cancel();
+    if (actorRef.current) actorRef.current.dataset.airborne = "false";
+    setInteraction((current) => (current === "falling" ? null : current));
+  }
+
+  function moveToAnchor(anchor = pet.anchor) {
+    cancelLanding();
     const limit = bounds();
-    place(anchorX(pet.anchor, limit.x, index), 0);
-    face(pet.anchor === "left" ? 1 : -1);
+    place(anchorX(anchor, limit.x, bucketIndexRef.current), 0);
+    face(anchor === "left" ? 1 : -1);
   }
 
   function releaseToGround() {
@@ -184,25 +205,36 @@ function PetActor({
       { duration, easing: "cubic-bezier(.28,.18,.48,1)" },
     );
     landing.current = animation;
-    animation.onfinish = () => {
+    const settle = () => {
       if (landing.current !== animation) return;
       landing.current = null;
       if (actorRef.current) actorRef.current.dataset.airborne = "false";
-      setInteraction(null);
+      setInteraction((current) => (current === "falling" ? null : current));
     };
+    animation.onfinish = settle;
+    animation.oncancel = settle;
   }
 
   useLayoutEffect(() => {
-    moveToAnchor();
-    const element = stageRef.current;
-    if (!element) return;
-    const resize = new ResizeObserver(() => place(position.current.x, position.current.lift));
+    mountedAnchor.current = pet.anchor;
+    moveToAnchor(pet.anchor);
+    const element = stageElement();
+    if (!element) return () => cancelLanding();
+    const resize = new ResizeObserver(() =>
+      place(position.current.x, position.current.lift),
+    );
     resize.observe(element);
     return () => {
       resize.disconnect();
-      landing.current?.cancel();
+      cancelLanding();
     };
-  }, [pet.anchor, index]);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (mountedAnchor.current === pet.anchor) return;
+    mountedAnchor.current = pet.anchor;
+    moveToAnchor(pet.anchor);
+  }, [pet.anchor]);
 
   useLayoutEffect(() => {
     place(position.current.x, position.current.lift);
@@ -244,7 +276,10 @@ function PetActor({
 
   useEffect(() => {
     if (!reaction) return;
-    const timeout = setTimeout(() => setReaction(null), REACTION_MS[reaction] ?? 1_200);
+    const timeout = setTimeout(
+      () => setReaction(null),
+      REACTION_MS[reaction] ?? 1_200,
+    );
     if (reaction !== "bite") return () => clearTimeout(timeout);
 
     const element = actorRef.current;
@@ -263,34 +298,42 @@ function PetActor({
   function react(point) {
     if (pet.sleeping) onWake(pet.id);
     const hasLivePointer = point?.pointerType === "mouse" && !reducedMotion;
-    const next = chooseReaction(species.reactions, hasLivePointer, lastReaction.current);
+    const next = chooseReaction(
+      species.reactions,
+      hasLivePointer,
+      lastReaction.current,
+    );
     if (next === "bite" && point) aimBite(point);
     lastReaction.current = next;
     setReaction(next);
   }
 
-  useEffect(() => {
-    return subscribePetCommands(({ petId, command }) => {
-      if (petId !== pet.id) return;
-      if (command === "react") {
-        react();
-      } else if (command === "reset-position") {
-        landing.current?.cancel();
-        landing.current = null;
-        setInteraction(null);
-        moveToAnchor();
-      }
-    });
-  }, [pet.id, pet.anchor, pet.sleeping, index, species]);
+  const commandHandlerRef = useRef(null);
+  commandHandlerRef.current = (command) => {
+    if (command === "react") {
+      react();
+    } else if (command === "reset-position") {
+      setInteraction(null);
+      moveToAnchor(pet.anchor);
+    }
+  };
+
+  useEffect(
+    () =>
+      subscribePetCommands(({ petId, command }) => {
+        if (petId === pet.id) commandHandlerRef.current?.(command);
+      }),
+    [pet.id],
+  );
 
   function handleDown(event) {
     if (event.button !== 0 || pointer.current) return;
 
-    if (landing.current && stageRef.current && actorRef.current) {
-      const ground = stageRef.current.getBoundingClientRect();
+    const stageEl = stageElement();
+    if (landing.current && stageEl && actorRef.current) {
+      const ground = stageEl.getBoundingClientRect();
       const visible = actorRef.current.getBoundingClientRect();
-      landing.current.cancel();
-      landing.current = null;
+      cancelLanding();
       place(visible.left - ground.left, ground.bottom - visible.bottom);
     }
 
@@ -372,28 +415,30 @@ export function PetStage() {
   );
 
   const { state, updatePet } = usePetStore(language);
-  const stageRef = useRef(null);
   const visiblePets = state.pets.filter((pet) => pet.visible);
 
   if (!state.stageVisible || visiblePets.length === 0) {
     return null;
   }
 
+  const bucketCounts = { left: 0, center: 0, right: 0 };
+
   return createElement(
     "div",
-    { className: "a13n-pet-stage", ref: stageRef },
-    visiblePets.map((pet, index) =>
-      createElement(PetActor, {
+    { className: "a13n-pet-stage" },
+    visiblePets.map((pet) => {
+      const bucketIndex = bucketCounts[pet.anchor] ?? 0;
+      bucketCounts[pet.anchor] = bucketIndex + 1;
+      return createElement(PetActor, {
         key: pet.id,
         pet,
-        index,
-        stageRef,
+        bucketIndex,
         hostActivity,
         sleepAfterMs: state.sleepAfterMs,
         reducedMotion,
         language,
         onWake: (petId) => updatePet(petId, { sleeping: false }),
-      }),
-    ),
+      });
+    }),
   );
 }

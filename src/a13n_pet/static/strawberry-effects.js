@@ -31,14 +31,14 @@ function makeBurst(x, y) {
     particle.dataset.shape = shape;
     particle.style.backgroundColor = color;
     particle.style.setProperty(
-      "--chan-drift-x",
+      "--pet-drift-x",
       `${Math.cos(angle) * distance}px`,
     );
     particle.style.setProperty(
-      "--chan-drift-y",
+      "--pet-drift-y",
       `${Math.sin(angle) * distance}px`,
     );
-    particle.style.setProperty("--chan-angle", `${angle}rad`);
+    particle.style.setProperty("--pet-angle", `${angle}rad`);
     burst.append(particle);
   }
   return burst;
@@ -57,7 +57,7 @@ export function useStrawberryEffects(enabled) {
 
     function release(event) {
       if (!pressed || (event && event.pointerId !== pressed.pointerId)) return;
-      delete pressed.control.dataset.chanPressing;
+      delete pressed.control.dataset.petPressing;
       pressed = undefined;
     }
 
@@ -73,7 +73,7 @@ export function useStrawberryEffects(enabled) {
       )
         return;
 
-      control.dataset.chanPressing = "";
+      control.dataset.petPressing = "";
       pressed = { control, pointerId: event.pointerId };
     }
 
