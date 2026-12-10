@@ -13,7 +13,7 @@ const STORAGE_KEY = "state.v1";
 const ANCHORS = new Set(["left", "center", "right"]);
 
 let cachedState = null;
-let initializedStorage = null;
+let cachedRaw = undefined;
 const listeners = new Set();
 const commandListeners = new Set();
 const runtimePoses = new Map();
@@ -113,15 +113,21 @@ function readFromStorage(storage, language = "en") {
 
 function writeToStorage(storage, nextState) {
   try {
-    storage?.setItem(STORAGE_KEY, JSON.stringify(nextState));
+    const serialized = JSON.stringify(nextState);
+    cachedRaw = serialized;
+    storage?.setItem(STORAGE_KEY, serialized);
   } catch {
     // Ignore storage quota / private-mode errors and keep in-memory state.
   }
 }
 
 function ensureLoaded(storage, language = "en") {
-  if (!cachedState || initializedStorage !== storage) {
-    initializedStorage = storage;
+  if (!cachedState) {
+    try {
+      cachedRaw = storage?.getItem(STORAGE_KEY) ?? null;
+    } catch {
+      cachedRaw = null;
+    }
     cachedState = readFromStorage(storage, language);
   }
   return cachedState;
@@ -157,11 +163,16 @@ export function usePetStore(language = "en") {
 
   useEffect(() => {
     function handleStorage() {
-      const fresh = readFromStorage(storage, language);
-      if (JSON.stringify(fresh) !== JSON.stringify(cachedState)) {
-        cachedState = fresh;
-        emit();
+      let raw = null;
+      try {
+        raw = storage?.getItem(STORAGE_KEY) ?? null;
+      } catch {
+        return;
       }
+      if (raw === cachedRaw) return;
+      cachedRaw = raw;
+      cachedState = readFromStorage(storage, language);
+      emit();
     }
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
