@@ -1,0 +1,225 @@
+div.a13n-pet-stage {
+  position: absolute;
+  inset: 0 0 env(safe-area-inset-bottom, 0px);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.a13n-pet-actor {
+  --pet-size: 108px;
+  --pet-mobile-scale: 1;
+  --pet-effective-size: calc(var(--pet-size) * var(--pet-mobile-scale));
+  --pet-hitbox-w: 0.6852;
+  --pet-hitbox-h: 0.9167;
+  --pet-facing: 1;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--pet-effective-size) * var(--pet-hitbox-w));
+  height: calc(var(--pet-effective-size) * var(--pet-hitbox-h));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.a13n-pet-actor:focus-visible {
+  outline: 2px solid #a9a4ff;
+  outline-offset: -3px;
+}
+
+.a13n-pet-actor[data-facing="left"] {
+  --pet-facing: -1;
+}
+
+.a13n-pet-actor[data-pose="held"],
+.a13n-pet-actor[data-pose="dragging"] {
+  cursor: grabbing;
+}
+
+.a13n-pet-actor[data-pose="bite"] {
+  cursor: default;
+}
+
+.a13n-pet-actor::before {
+  content: "";
+  position: absolute;
+  inset: auto 13% 0;
+  height: 5px;
+  border-radius: 50%;
+  background: #37306c38;
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+.a13n-pet-actor[data-airborne="true"]::before {
+  opacity: 0;
+}
+
+.a13n-pet-art {
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  translate: -50% 0;
+  width: var(--pet-effective-size);
+  height: var(--pet-effective-size);
+  pointer-events: none;
+}
+
+.a13n-pet-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pet-sprite-idle, url("./pets/a13n-chan/idle.png")) center / contain no-repeat;
+  transform: scaleX(var(--pet-facing));
+  transform-origin: 50% 94%;
+}
+
+.a13n-pet-actor[data-pose="idle"] .a13n-pet-art::before,
+.a13n-pet-actor[data-pose="waiting"] .a13n-pet-art::before,
+.a13n-pet-actor[data-pose="error"] .a13n-pet-art::before {
+  animation: a13n-pet-breathe 2.9s ease-in-out infinite;
+}
+
+.a13n-pet-actor:is([data-pose="walk"], [data-pose="dragging"], [data-pose="falling"]) .a13n-pet-art {
+  bottom: calc(var(--pet-effective-size) * -0.074);
+}
+
+.a13n-pet-actor:is([data-pose="walk"], [data-pose="dragging"], [data-pose="falling"]) .a13n-pet-art::before {
+  background: var(--pet-sprite-walk, url("./pets/a13n-chan/walk.png")) 0 0 / 200% 200% no-repeat;
+  animation: a13n-pet-four-frames 0.65s steps(1, end) infinite;
+}
+
+.a13n-pet-actor[data-airborne="true"]:is([data-pose="dragging"], [data-pose="falling"]) .a13n-pet-art {
+  bottom: calc(var(--pet-effective-size) * -0.028);
+  animation: a13n-pet-sway var(--pet-sway) ease-in-out infinite alternate;
+}
+
+.a13n-pet-actor[data-airborne="true"]:is([data-pose="dragging"], [data-pose="falling"]) .a13n-pet-art::before {
+  background-image: var(--pet-sprite-panic, url("./pets/a13n-chan/panic.png"));
+  animation-duration: var(--pet-panic-cycle);
+}
+
+.a13n-pet-actor[data-pose="dragging"] {
+  --pet-panic-cycle: 0.46s;
+  --pet-sway: 0.27s;
+}
+
+.a13n-pet-actor[data-pose="falling"] {
+  --pet-panic-cycle: 0.65s;
+  --pet-sway: 0.48s;
+}
+
+.a13n-pet-actor:is([data-pose="reading"], [data-pose="writing"], [data-pose="searching"], [data-pose="sleep"]) .a13n-pet-art {
+  bottom: calc(var(--pet-effective-size) * -0.046);
+}
+
+.a13n-pet-actor:is([data-pose="reading"], [data-pose="writing"], [data-pose="searching"], [data-pose="sleep"]) .a13n-pet-art::before {
+  background: var(--pet-sprite-activity, url("./pets/a13n-chan/activity.png")) var(--pet-column, 0%) 0 / 300% 200% no-repeat;
+  animation: a13n-pet-two-frames var(--pet-cycle, 3.8s) step-end infinite;
+}
+
+.a13n-pet-actor[data-pose="writing"] {
+  --pet-cycle: 1.35s;
+}
+
+.a13n-pet-actor[data-pose="searching"] {
+  --pet-column: 50%;
+  --pet-cycle: 1.65s;
+}
+
+.a13n-pet-actor[data-pose="sleep"] {
+  --pet-column: 100%;
+  --pet-cycle: 3s;
+}
+
+.a13n-pet-actor[data-pose="sleep"] .a13n-pet-art {
+  transform-origin: 50% 94%;
+  animation: a13n-pet-sleep 3s ease-in-out infinite;
+}
+
+.a13n-pet-actor:is([data-pose="bite"], [data-pose="stomp"], [data-pose="wave"]) .a13n-pet-art {
+  bottom: calc(var(--pet-effective-size) * -0.074);
+}
+
+.a13n-pet-actor:is([data-pose="bite"], [data-pose="stomp"], [data-pose="wave"]) .a13n-pet-art::before {
+  background: var(--pet-sprite-reactions, url("./pets/a13n-chan/reactions.png")) var(--pet-column, 0%) 0 / 300% 200% no-repeat;
+  animation: a13n-pet-two-frames var(--pet-cycle, 0.38s) step-end infinite;
+}
+
+.a13n-pet-actor[data-pose="bite"] .a13n-pet-art {
+  transform: translate(var(--pet-bite-x, 0px), var(--pet-bite-y, 0px));
+  transition: transform 100ms ease-out;
+}
+
+.a13n-pet-actor[data-pose="stomp"] {
+  --pet-column: 50%;
+  --pet-cycle: 0.46s;
+}
+
+.a13n-pet-actor[data-pose="wave"] {
+  --pet-column: 100%;
+  --pet-cycle: 0.52s;
+}
+
+.a13n-pet-actor:is([data-pose="waiting"], [data-pose="error"]) .a13n-pet-art::after {
+  content: "…";
+  position: absolute;
+  top: 0;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0 3px 2px;
+  border: 1px solid #796eef;
+  border-radius: 50%;
+  background: #f2efff;
+  color: #42349b;
+  font: 700 12px/1 system-ui, sans-serif;
+}
+
+.a13n-pet-actor[data-pose="error"] .a13n-pet-art::after {
+  content: "!";
+  border-color: #c44b76;
+  color: #912b50;
+  background: #fff0f4;
+}
+
+@keyframes a13n-pet-four-frames {
+  0%, 100% { background-position: 0 0; }
+  25% { background-position: 100% 0; }
+  50% { background-position: 0 100%; }
+  75% { background-position: 100% 100%; }
+}
+
+@keyframes a13n-pet-two-frames {
+  30%, 68% { background-position: var(--pet-column, 0%) 100%; }
+  0%, 69%, 100% { background-position: var(--pet-column, 0%) 0; }
+}
+
+@keyframes a13n-pet-breathe {
+  50% { transform: scaleX(var(--pet-facing)) scaleY(0.975); }
+}
+
+@keyframes a13n-pet-sway {
+  from { rotate: -8deg; }
+  to { rotate: 8deg; }
+}
+
+@keyframes a13n-pet-sleep {
+  50% { transform: scaleY(0.97); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a13n-pet-actor .a13n-pet-art,
+  .a13n-pet-actor .a13n-pet-art::before {
+    animation: none !important;
+    transition: none;
+  }
+}

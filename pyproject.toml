@@ -1,20 +1,20 @@
 [project]
-name = "a13n-chan"
-version = "0.1.0"
-description = "A chibi desktop companion overlay for a13n Harness UI"
+name = "a13n-pet"
+version = "0.2.0"
+description = "Multi-pet desktop companion and manager App Plugin for a13n Harness UI"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = ["a13n-harness-ui>=0.54,<0.55"]
 
 [project.urls]
-Repository = "https://github.com/saurlax/a13n-chan"
+Repository = "https://github.com/saurlax/a13n-pet"
 
 [project.entry-points."a13n_harness_ui.app_plugins"]
-a13n-chan = "a13n_chan:definition"
+a13n-pet = "a13n_pet:definition"
 
 [build-system]
 requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/a13n_chan"]
+packages = ["src/a13n_pet"]

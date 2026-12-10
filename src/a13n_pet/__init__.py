@@ -1,11 +1,11 @@
-"""Metadata for the a13n-chan Harness UI App."""
+"""Metadata for the a13n-pet Harness UI App."""
 
 from importlib.metadata import version
 
 from a13n_harness_ui.app_plugin_types import AppPluginDefinition, FrontendAssets
 
 theme_options = {}
-# Harness UI 0.54 predates theme contributions. Keep the companion usable there.
+# Harness UI 0.54 predates theme contributions. Keep the companions usable there.
 if "themes" in FrontendAssets.model_fields:
     from a13n_harness_ui.app_plugin_types import AppThemeDefinition
 
@@ -24,14 +24,14 @@ if "themes" in FrontendAssets.model_fields:
     )
 
 definition = AppPluginDefinition(
-    app_id="a13n-chan",
-    name="a13n-chan",
-    version=version("a13n-chan"),
+    app_id="a13n-pet",
+    name="a13n-pet",
+    version=version("a13n-pet"),
     frontend=FrontendAssets(
-        package="a13n_chan",
+        package="a13n_pet",
         directory="static",
         entry="index.js",
-        styles=("overlay.css",),
+        styles=("overlay.css", "manager.css"),
         **theme_options,
     ),
 )

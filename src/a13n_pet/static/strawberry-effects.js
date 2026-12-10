@@ -19,7 +19,7 @@ const DISABLED = ':disabled, [aria-disabled="true"], [data-disabled]';
 
 function makeBurst(x, y) {
   const burst = document.createElement("div");
-  burst.className = "a13n-chan-flower-burst";
+  burst.className = "a13n-pet-flower-burst";
   burst.style.left = `${x}px`;
   burst.style.top = `${y}px`;
   const direction = Math.random() * Math.PI * 2;
@@ -49,7 +49,7 @@ export function useStrawberryEffects(enabled) {
     if (!enabled) return;
 
     const layer = document.createElement("div");
-    layer.className = "a13n-chan-flower-layer";
+    layer.className = "a13n-pet-flower-layer";
     layer.setAttribute("aria-hidden", "true");
     const bursts = new Map();
     let pressed;
@@ -69,7 +69,7 @@ export function useStrawberryEffects(enabled) {
       if (
         !control ||
         control.closest(DISABLED) ||
-        control.matches(".a13n-chan-pet")
+        control.matches(".a13n-pet-actor")
       )
         return;
 

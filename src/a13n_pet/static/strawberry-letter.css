@@ -1,4 +1,4 @@
-:root[data-skin="a13n-chan:strawberry-letter"] {
+:root[data-skin="a13n-pet:strawberry-letter"] {
   --background: #fff9fc;
   --foreground: #38263f;
   --card: #fffdfd;
@@ -33,7 +33,7 @@
   --chan-button-glaze: linear-gradient(160deg, #b8477e, #953365 85%);
 }
 
-:root[data-skin="a13n-chan:strawberry-letter"] [data-harness-region="shell"] {
+:root[data-skin="a13n-pet:strawberry-letter"] [data-harness-region="shell"] {
   /* Fade the printed motifs away from the transcript and its controls. */
   background-image:
     linear-gradient(100deg, var(--background) 48%, #fff9fc00 89%),
@@ -62,7 +62,7 @@
     auto;
 }
 
-:root[data-skin="a13n-chan:strawberry-letter"] [data-harness-region="sidebar"] {
+:root[data-skin="a13n-pet:strawberry-letter"] [data-harness-region="sidebar"] {
   background-image:
     linear-gradient(180deg, var(--sidebar) 63%, #fbedf500 100%),
     radial-gradient(circle at 3px 3px, #ca88b743 1.2px, transparent 1.8px),
@@ -74,14 +74,14 @@
   box-shadow: inset -1px 0 var(--sidebar-border);
 }
 
-:root[data-skin="a13n-chan:strawberry-letter"]
+:root[data-skin="a13n-pet:strawberry-letter"]
   [data-main-composer]
   :has(> input[type="file"][hidden]) {
   background-image: linear-gradient(152deg, #fffdfd 57%, #faf0fc);
 }
 
 @media (forced-colors: none) {
-  :root[data-skin="a13n-chan:strawberry-letter"]
+  :root[data-skin="a13n-pet:strawberry-letter"]
     [data-a13n-button][data-variant="default"]:not(
       :disabled,
       [aria-disabled="true"]
@@ -118,14 +118,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  :root[data-skin="a13n-chan:strawberry-letter"]
+  :root[data-skin="a13n-pet:strawberry-letter"]
     :where(
       button,
       [role="button"],
       [role="menuitem"],
       [role="option"],
       [data-a13n-button]
-    ):not(.a13n-chan-pet, :disabled, [aria-disabled="true"], [data-disabled]) {
+    ):not(.a13n-pet-actor, :disabled, [aria-disabled="true"], [data-disabled]) {
     scale: 1;
     transition:
       scale 340ms linear(0, 0.55 18%, 1.28 40%, 0.92 64%, 1.04 83%, 1),
@@ -143,7 +143,7 @@
     }
   }
 
-  .a13n-chan-flower-layer {
+  .a13n-pet-flower-layer {
     position: fixed;
     inset: 0;
     z-index: 10000;
@@ -151,11 +151,11 @@
     pointer-events: none;
   }
 
-  .a13n-chan-flower-burst {
+  .a13n-pet-flower-burst {
     position: absolute;
   }
 
-  .a13n-chan-flower-burst::before {
+  .a13n-pet-flower-burst::before {
     content: "";
     position: absolute;
     inset: -8px;
@@ -164,7 +164,7 @@
     animation: a13n-chan-flower-ring 340ms ease-out both;
   }
 
-  .a13n-chan-flower-burst > span {
+  .a13n-pet-flower-burst > span {
     position: absolute;
     left: -4px;
     top: -4px;
@@ -174,7 +174,7 @@
     animation: a13n-chan-flower-drift 580ms both;
   }
 
-  .a13n-chan-flower-burst > [data-shape="star"] {
+  .a13n-pet-flower-burst > [data-shape="star"] {
     height: 9px;
     border-radius: 0;
     clip-path: polygon(
@@ -189,7 +189,7 @@
     );
   }
 
-  .a13n-chan-flower-burst > [data-shape="sprinkle"] {
+  .a13n-pet-flower-burst > [data-shape="sprinkle"] {
     width: 4px;
     height: 9px;
     border-radius: 999px;
@@ -229,7 +229,7 @@
 }
 
 @media (forced-colors: active) {
-  :root[data-skin="a13n-chan:strawberry-letter"]
+  :root[data-skin="a13n-pet:strawberry-letter"]
     :is(
       [data-harness-region],
       [data-main-composer] :has(> input[type="file"][hidden])
@@ -239,21 +239,19 @@
 }
 
 @media (max-width: 640px) {
-  :root[data-skin="a13n-chan:strawberry-letter"] [data-main-composer] {
+  :root[data-skin="a13n-pet:strawberry-letter"] [data-main-composer] {
     anchor-name: --chan-composer;
   }
 
   /* The companion's runway ends above the editor on compact chat layouts. */
-  :root[data-skin="a13n-chan:strawberry-letter"]:has([data-main-composer])
-    .a13n-chan-stage {
+  :root[data-skin="a13n-pet:strawberry-letter"]:has([data-main-composer])
+    .a13n-pet-stage {
     position: fixed;
     bottom: calc(116px + env(safe-area-inset-bottom, 0px));
     bottom: calc(anchor(--chan-composer top, 116px) + 8px);
   }
 
-  :root[data-skin="a13n-chan:strawberry-letter"] .a13n-chan-pet {
-    --chan-size: 86px;
-    width: 60px;
-    height: 79px;
+  :root[data-skin="a13n-pet:strawberry-letter"] .a13n-pet-actor {
+    --pet-mobile-scale: 0.8;
   }
 }

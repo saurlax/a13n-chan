@@ -1,18 +1,18 @@
-# a13n-chan
+# a13n-pet
 
 ![Strawberry Letter cover with a13n-chan, an arched wordmark with the a13n asterisk, and a themed Harness WebUI chat](art/cover/cover.webp)
 
-a13n-chan (a13n 娘) is a chibi companion and a runnable example of a frontend-only App Plugin for [a13n Harness UI](https://github.com/converge-ai-labs/agent-foundation). She walks along the bottom edge of the owner WebUI, settles to read or search while an Agent works, and falls asleep when the WebUI is quiet.
+**a13n-pet** is a multi-pet desktop companion and manager App Plugin for [a13n Harness UI](https://github.com/converge-ai-labs/agent-foundation), with **a13n-chan (a13n 娘)** built in as the default pet. Place one or more companions along the bottom edge of the owner WebUI, manage them from the sidebar **Pets / 宠物** page, and pair them with the **Strawberry Letter** theme.
 
 ## Try it
 
-Requires Python 3.13 or newer. The companion runs on Harness UI 0.54.x, and the Strawberry Letter theme requires a build with App Plugin theme support. From the checkout, try the companion on the published host:
+Requires Python 3.13 or newer. The plugin runs on Harness UI 0.54.x, and the Strawberry Letter theme requires a build with App Plugin theme support. From the checkout, run it on the published host:
 
 ```sh
 uv tool run --python 3.13 --from 'a13n-harness-ui==0.54.0' --with . a13n-harness-ui webui
 ```
 
-Open the local URL printed by Harness UI and sign in as the owner. The companion appears on the main WebUI. An idle host is enough to see her walk. An Agent and model account are only needed to try the Run-driven changes.
+Open the local URL printed by Harness UI and sign in as the owner. **a13n-chan** appears on the main WebUI by default, and a **Pets / 宠物** entry appears in the left sidebar.
 
 For a uv tool installation built from the Agent Foundation checkout, install the plugin into the tool's existing environment and restart the WebUI:
 
@@ -20,22 +20,35 @@ For a uv tool installation built from the Agent Foundation checkout, install the
 uv pip install --python "$(uv tool dir)/a13n-harness-ui/bin/python" --no-deps .
 ```
 
-The source build reports version `0.0.0`. Installing with `--no-deps` keeps the Harness UI build already in that tool environment.
+If you previously installed the old `a13n-chan` package into that environment, uninstall it first to avoid loading both:
+
+```sh
+uv pip uninstall --python "$(uv tool dir)/a13n-harness-ui/bin/python" a13n-chan
+```
 
 To disable the App, add this to your Harness UI configuration and restart:
 
 ```yaml
 app_plugins:
   apps:
-    a13n-chan:
+    a13n-pet:
       enabled: false
 ```
 
-Click the companion to see an animated reaction. One mouse reaction playfully follows your live pointer for a moment. Drag her with the mouse or touch. She flails when lifted and settles back into her current activity after landing. After seven seconds without a click or key press she stands still. After 90 seconds she sleeps. A new input or an active Run wakes her. The rest of the overlay lets clicks pass through. Reduced-motion settings disable autonomous movement and replace sprite loops with their first frames.
+## Sidebar Pet manager & multi-pet support
+
+Open **Pets / 宠物** in the sidebar (also reachable from **Settings → Apps → Pets**) to:
+
+- **Place multiple pets**: Add multiple pet instances to the workbench at once, or temporarily hide the overlay without disabling the plugin.
+- **Customize each pet**: Edit nicknames, adjust size (`72px–180px`), pick a resting anchor (`left` / `center` / `right`), toggle autonomous patrol, and toggle Agent activity sync per pet.
+- **Control pets live**: Trigger a reaction, put a pet to sleep / wake it up, reset its position, and inspect its real-time pose.
+- **Browse the Pet catalog**: View available pet packs (`a13n-chan` is built in as the default pack; the species registry in `catalog.js` is structured for additional built-in and custom packs).
+
+Click any companion to see an animated reaction. One mouse reaction playfully follows your live pointer for a moment. Drag a pet with the mouse or touch—she flails when lifted and settles back after landing. Auto-sleep timeout is configurable in the Pet manager (default 90 seconds). Reduced-motion settings disable autonomous movement and replace sprite loops with their first frames.
 
 ## Strawberry Letter theme
 
-On Harness WebUI builds with App Plugin theme support ([#2204](https://github.com/converge-ai-labs/agent-foundation/pull/2204)), choose **Strawberry Letter** under **Settings → Preferences → Appearance**. It adds blush paper, dotted margins, lavender curves, and candy-pink primary buttons. The companion is available with any theme. On Harness UI 0.54.x the companion is available on its own.
+On Harness WebUI builds with App Plugin theme support ([#2204](https://github.com/converge-ai-labs/agent-foundation/pull/2204)), choose **Strawberry Letter** under **Settings → Preferences → Appearance**. It adds blush paper, dotted margins, lavender curves, and candy-pink primary buttons. Companions are available with any theme.
 
 Buttons and menu items squash on press and spring back on release. Primary mouse clicks scatter petals and little stars across the workbench. Both effects follow the system's reduced-motion and forced-color preferences.
 
@@ -44,12 +57,12 @@ To make it the WebUI default, set the following in the Harness UI configuration:
 ```yaml
 app_plugins:
   surfaces:
-    theme: a13n-chan:strawberry-letter
+    theme: a13n-pet:strawberry-letter
 ```
 
 ## Activity mapping
 
-The [Harness UI activity bridge](https://github.com/converge-ai-labs/agent-foundation/blob/d5a28b98b114d6548f12aa5b76e97b65201a09b3/frontend/apps/a13n-harness-ui/src/app-plugins/host-activity.ts) exposes the overall state (`idle`, `busy`, `waiting`), counts and IDs of running and waiting root Threads, and the focused Thread's phase. It can also return the current tool name, unread Inbox count, data freshness, and loading or error information.
+The [Harness UI activity bridge](https://github.com/converge-ai-labs/agent-foundation/blob/d5a28b98b114d6548f12aa5b76e97b65201a09b3/frontend/apps/a13n-harness-ui/src/app-plugins/host-activity.ts) exposes the overall state (`idle`, `busy`, `waiting`), counts and IDs of running and waiting root Threads, and the focused Thread's phase.
 
 | Signal | Companion |
 | --- | --- |
@@ -58,19 +71,18 @@ The [Harness UI activity bridge](https://github.com/converge-ai-labs/agent-found
 | Focused Thread is `streaming` | Turns pages faster |
 | Focused Thread is `waiting_input` or host is `waiting` without a more specific focused phase | Stands and displays an ellipsis |
 | Focused Thread is `error` and the host is otherwise idle with fresh status | Stands and displays an alert |
-| No activity, or activity data is unavailable | Walks, stands, then sleeps on the local inactivity timer |
+| No activity, or activity data is unavailable | Walks (if patrol is enabled), stands, then sleeps on the inactivity timer |
 
-Dragging, landing, and click reactions temporarily take priority over the host pose. Magnifier art is used for any tool call. HUI exposes the tool name for narrower mappings, while a tool call alone does not identify a search. A stale session can still have a cached snapshot. Loading without a signal uses the local idle cycle. The activity hook has no dedicated completion phase. For a one-shot celebration, `useHostEvents()` can observe a root operation's `notice.status` and `receipt_id`. The focused Thread in `useHostContext()` also exposes its latest completion and execution status, including cancellation. These signals can support separate completion, suspension, or cancellation reactions. Sleep is local to the companion.
+## Architecture
 
-## Read the example
+- [App manifest](src/a13n_pet/__init__.py) declares the `a13n-pet` App Plugin via the `a13n_harness_ui.app_plugins` entry point.
+- [Plugin entry](src/a13n_pet/static/index.js) registers the sidebar item (`Pets / 宠物`), management page, settings view, and overlay stage.
+- [Pet catalog](src/a13n_pet/static/catalog.js) defines the species pack registry (`a13n-chan` default pack under `src/a13n_pet/static/pets/a13n-chan/`).
+- [Pet store](src/a13n_pet/static/store.js) persists multi-pet state via `app.storage`, syncs across views/tabs, and provides a live command & runtime pose bus.
+- [Overlay stage](src/a13n_pet/static/stage.js) renders all visible pet instances with drag, patrol, reactions, sleep, and host activity mapping.
+- [Pet manager](src/a13n_pet/static/manager.js) renders the sidebar Pet management page, sidebar count badge, and Settings view.
+- [Activity mapping](src/a13n_pet/static/activity.js) turns the host snapshot and focused phase into a pose.
+- [Sprite stylesheet](src/a13n_pet/static/overlay.css) and [Manager stylesheet](src/a13n_pet/static/manager.css) style the overlay and management views.
+- [Theme stylesheet](src/a13n_pet/static/strawberry-letter.css) applies the Strawberry Letter palette and decorative details.
 
-- [App manifest](src/a13n_chan/__init__.py) declares the packaged frontend via the `a13n_harness_ui.app_plugins` entry point.
-- [Overlay module](src/a13n_chan/static/index.js) registers a single component and reads host activity through `@a13n/harness-ui`.
-- [Activity mapping](src/a13n_chan/static/activity.js) turns the host snapshot and focused phase into a pose.
-- [Sprite stylesheet](src/a13n_chan/static/overlay.css) plays the transparent walking, activity, and reaction sheets.
-- [Theme stylesheet](src/a13n_chan/static/strawberry-letter.css) applies the palette and decorative details while Strawberry Letter is active.
-- [Cover composition](art/cover/composition.html) keeps the lettering, a13n mark, WebUI capture, paper background, and companion in separate layers. Open it locally in a browser to preview the layout.
-
-The host supplies React, activity data, owner-only asset serving, and overlay placement. The wheel includes the ready-to-serve ESM, CSS, and PNGs. Build the wheel and source distribution with `uv build`. Use the same quickstart with a built wheel in place of `--with .` to try the installed artifact.
-
-See the [Harness UI App Plugin contract](https://github.com/converge-ai-labs/agent-foundation/blob/release/a13n-harness-ui-v0.54.0/spec/a13n-harness-ui/15-app-plugins.md). The companion's hair clip is based on the [a13n brand mark](https://github.com/converge-ai-labs/agent-foundation/blob/main/frontend/packages/a13n-ui/src/brand/a13n-logo.svg).
+Build the wheel and source distribution with `uv build`. See the [Harness UI App Plugin contract](https://github.com/converge-ai-labs/agent-foundation/blob/release/a13n-harness-ui-v0.54.0/spec/a13n-harness-ui/15-app-plugins.md).
