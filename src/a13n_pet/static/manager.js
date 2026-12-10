@@ -1,7 +1,9 @@
 import {
   Button,
   createElement,
+  HostIcon,
   Input,
+  ModalFrame,
   SettingsRow,
   SettingsSection,
   Switch,
@@ -50,7 +52,7 @@ const POSE_LABELS = {
   falling: { en: "Landing", zh: "落地" },
   wave: { en: "Waving", zh: "招手" },
   stomp: { en: "Stomping", zh: "跺脚" },
-  bite: { en: "Chasing", zh: "互动" },
+  bite: { en: "Playful", zh: "互动" },
 };
 
 function isZh(language) {
@@ -62,7 +64,7 @@ function t(language, en, zh) {
 }
 
 function poseLabel(pose, visible, stageVisible, language) {
-  if (!stageVisible || !visible) return t(language, "Hidden", "隐藏");
+  if (!stageVisible || !visible) return t(language, "Hidden", "已隐藏");
   const entry = POSE_LABELS[pose];
   if (!entry) return t(language, "Idle", "待机");
   return isZh(language) ? entry.zh : entry.en;
@@ -87,287 +89,370 @@ export function SidebarPetBadge() {
   return String(activeCount);
 }
 
-function PetRow({
+function PetEditModal({
   pet,
   stageVisible,
   livePose,
-  expanded,
   language,
-  onToggleExpand,
+  onClose,
   onUpdate,
   onRemove,
 }) {
   const app = useApp();
-  const species = getSpecies(pet.speciesId);
   const zh = isZh(language);
-  const avatarUrl = app.assetUrl(species.sprites.idle);
-  const activeOnStage = stageVisible && pet.visible;
+  const species = pet ? getSpecies(pet.speciesId) : getSpecies(DEFAULT_SPECIES_ID);
+  const activeOnStage = Boolean(pet && stageVisible && pet.visible);
+  const displayName = pet
+    ? pet.name.trim() || speciesName(species, language)
+    : "";
 
   return createElement(
-    "div",
+    ModalFrame,
     {
-      className: "a13n-pet-row",
-      "data-hidden": String(!activeOnStage),
-    },
-    createElement(
-      "div",
-      { className: "a13n-pet-row-main" },
-      createElement(
-        "div",
-        { className: "a13n-pet-avatar" },
-        createElement("img", {
-          src: avatarUrl,
-          alt: speciesName(species, language),
-        }),
-      ),
-      createElement(
-        "div",
-        { className: "a13n-pet-identity" },
-        createElement(Input, {
-          className: "a13n-pet-name-input",
-          value: pet.name,
-          placeholder: speciesName(species, language),
-          maxLength: 32,
-          "aria-label": t(language, "Pet name", "宠物名称"),
-          onChange: (event) => onUpdate(pet.id, { name: event.target.value }),
-          onBlur: (event) => {
-            const trimmed = event.target.value.trim();
-            onUpdate(pet.id, {
-              name: trimmed || speciesName(species, language),
-            });
-          },
-        }),
-        createElement(
-          "span",
-          { className: "a13n-pet-status" },
-          createElement("span", {
-            className: "a13n-pet-dot",
-            "data-tone": poseTone(livePose, pet.visible, stageVisible),
-            "aria-hidden": true,
-          }),
-          poseLabel(livePose, pet.visible, stageVisible, language),
-        ),
-      ),
-      createElement(
-        "div",
-        { className: "a13n-pet-actions" },
-        createElement(
-          Button,
-          {
-            size: "xs",
-            variant: "ghost",
-            disabled: !activeOnStage,
-            onClick: () => sendPetCommand(pet.id, "react"),
-          },
-          t(language, "React", "互动"),
-        ),
-        createElement(
-          Button,
-          {
-            size: "xs",
-            variant: "ghost",
-            disabled: !activeOnStage,
-            onClick: () => onUpdate(pet.id, { sleeping: !pet.sleeping }),
-          },
-          pet.sleeping
-            ? t(language, "Wake", "叫醒")
-            : t(language, "Sleep", "哄睡"),
-        ),
-        createElement(
-          Button,
-          {
-            size: "xs",
-            variant: expanded ? "secondary" : "ghost",
-            "aria-expanded": expanded,
-            onClick: onToggleExpand,
-          },
-          expanded
-            ? t(language, "Done", "收起")
-            : t(language, "Tune", "调整"),
-        ),
-        createElement(Switch, {
-          checked: pet.visible,
-          "aria-label": zh ? `显示 ${pet.name}` : `Show ${pet.name}`,
-          onCheckedChange: (visible) => onUpdate(pet.id, { visible }),
-        }),
-      ),
-    ),
-
-    expanded &&
-      createElement(
-        "div",
-        { className: "a13n-pet-drawer" },
+      open: Boolean(pet),
+      onOpenChange: (open) => {
+        if (!open) onClose();
+      },
+      title: displayName || t(language, "Edit pet", "编辑宠物"),
+      closeLabel: t(language, "Close", "关闭"),
+      size: "md",
+      footer:
+        pet &&
         createElement(
           "div",
-          { className: "a13n-pet-drawer-grid" },
-          createElement(
-            "div",
-            { className: "a13n-pet-field" },
-            createElement(
-              "div",
-              { className: "a13n-pet-field-inline" },
-              createElement(
-                "span",
-                { className: "a13n-pet-label" },
-                t(language, "Size", "尺寸"),
-              ),
-              createElement(
-                "span",
-                { className: "a13n-pet-value" },
-                `${pet.size}px`,
-              ),
-            ),
-            createElement("input", {
-              className: "a13n-pet-range",
-              type: "range",
-              min: species.minSize,
-              max: species.maxSize,
-              step: 4,
-              value: pet.size,
-              "aria-label": t(language, "Size", "尺寸"),
-              onChange: (event) =>
-                onUpdate(pet.id, { size: Number(event.target.value) }),
-            }),
-          ),
-          createElement(
-            "div",
-            { className: "a13n-pet-field" },
-            createElement(
-              "span",
-              { className: "a13n-pet-label" },
-              t(language, "Anchor", "位置"),
-            ),
-            createElement(
-              "div",
-              { className: "a13n-pet-pills" },
-              ANCHOR_OPTIONS.map((option) =>
-                createElement(
-                  Button,
-                  {
-                    key: option.value,
-                    size: "xs",
-                    variant: pet.anchor === option.value ? "default" : "outline",
-                    onClick: () => onUpdate(pet.id, { anchor: option.value }),
-                  },
-                  zh ? option.zh : option.en,
-                ),
-              ),
-            ),
-          ),
-          createElement(
-            "div",
-            { className: "a13n-pet-field" },
-            createElement(
-              "div",
-              { className: "a13n-pet-field-inline" },
-              createElement(
-                "span",
-                { className: "a13n-pet-label" },
-                t(language, "Patrol", "自由巡逻"),
-              ),
-              createElement(Switch, {
-                checked: pet.patrol,
-                "aria-label": t(language, "Patrol", "自由巡逻"),
-                onCheckedChange: (patrol) => onUpdate(pet.id, { patrol }),
-              }),
-            ),
-            createElement(
-              "div",
-              { className: "a13n-pet-field-inline" },
-              createElement(
-                "span",
-                { className: "a13n-pet-label" },
-                t(language, "Activity sync", "状态联动"),
-              ),
-              createElement(Switch, {
-                checked: pet.followActivity,
-                "aria-label": t(language, "Activity sync", "状态联动"),
-                onCheckedChange: (followActivity) =>
-                  onUpdate(pet.id, { followActivity }),
-              }),
-            ),
-          ),
-        ),
-        createElement(
-          "div",
-          { className: "a13n-pet-drawer-foot" },
+          { className: "a13n-pet-modal-footer" },
           createElement(
             Button,
             {
-              size: "xs",
-              variant: "outline",
-              disabled: !activeOnStage,
-              onClick: () => sendPetCommand(pet.id, "reset-position"),
-            },
-            t(language, "Reset position", "归位"),
-          ),
-          createElement(
-            Button,
-            {
-              size: "xs",
+              size: "sm",
               variant: "destructive-outline",
-              onClick: () => onRemove(pet.id),
+              onClick: () => {
+                onRemove(pet.id);
+                onClose();
+              },
             },
             t(language, "Remove", "移除"),
           ),
+          createElement(
+            Button,
+            { size: "sm", onClick: onClose },
+            t(language, "Done", "完成"),
+          ),
+        ),
+    },
+    pet &&
+      createElement(
+        "div",
+        { className: "a13n-pet-modal-body" },
+        createElement(
+          "div",
+          { className: "a13n-pet-modal-hero" },
+          createElement(
+            "div",
+            { className: "a13n-pet-modal-hero-left" },
+            createElement(
+              "div",
+              { className: "a13n-pet-avatar" },
+              createElement("img", {
+                src: app.assetUrl(species.sprites.idle),
+                alt: speciesName(species, language),
+              }),
+            ),
+            createElement(
+              "div",
+              { className: "a13n-pet-info" },
+              createElement(
+                "span",
+                { className: "a13n-pet-name" },
+                speciesName(species, language),
+              ),
+              createElement(
+                "span",
+                { className: "a13n-pet-status" },
+                createElement("span", {
+                  className: "a13n-pet-dot",
+                  "data-tone": poseTone(livePose, pet.visible, stageVisible),
+                  "aria-hidden": true,
+                }),
+                poseLabel(livePose, pet.visible, stageVisible, language),
+              ),
+            ),
+          ),
+          createElement(
+            "div",
+            { className: "a13n-pet-actions" },
+            createElement(
+              Button,
+              {
+                size: "xs",
+                variant: "outline",
+                disabled: !activeOnStage,
+                onClick: () => sendPetCommand(pet.id, "react"),
+              },
+              t(language, "React", "互动"),
+            ),
+            createElement(
+              Button,
+              {
+                size: "xs",
+                variant: "outline",
+                disabled: !activeOnStage,
+                onClick: () => onUpdate(pet.id, { sleeping: !pet.sleeping }),
+              },
+              pet.sleeping
+                ? t(language, "Wake", "叫醒")
+                : t(language, "Sleep", "哄睡"),
+            ),
+            createElement(
+              Button,
+              {
+                size: "xs",
+                variant: "outline",
+                disabled: !activeOnStage,
+                onClick: () => sendPetCommand(pet.id, "reset-position"),
+              },
+              t(language, "Reset pos", "归位"),
+            ),
+          ),
+        ),
+
+        createElement(
+          "div",
+          { className: "a13n-pet-field" },
+          createElement(
+            "label",
+            { className: "a13n-pet-label", htmlFor: "a13n-pet-name-field" },
+            t(language, "Name", "名称"),
+          ),
+          createElement(Input, {
+            id: "a13n-pet-name-field",
+            value: pet.name,
+            placeholder: speciesName(species, language),
+            maxLength: 32,
+            onChange: (event) => onUpdate(pet.id, { name: event.target.value }),
+            onBlur: (event) => {
+              const trimmed = event.target.value.trim();
+              onUpdate(pet.id, {
+                name: trimmed || speciesName(species, language),
+              });
+            },
+          }),
+        ),
+
+        createElement(
+          "div",
+          { className: "a13n-pet-field" },
+          createElement(
+            "div",
+            { className: "a13n-pet-field-row" },
+            createElement(
+              "span",
+              { className: "a13n-pet-label" },
+              t(language, "Size", "尺寸"),
+            ),
+            createElement(
+              "span",
+              { className: "a13n-pet-value" },
+              `${pet.size}px`,
+            ),
+          ),
+          createElement("input", {
+            className: "a13n-pet-range",
+            type: "range",
+            min: species.minSize,
+            max: species.maxSize,
+            step: 4,
+            value: pet.size,
+            "aria-label": t(language, "Size", "尺寸"),
+            onChange: (event) =>
+              onUpdate(pet.id, { size: Number(event.target.value) }),
+          }),
+        ),
+
+        createElement(
+          "div",
+          { className: "a13n-pet-field-row" },
+          createElement(
+            "span",
+            { className: "a13n-pet-label" },
+            t(language, "Anchor", "位置"),
+          ),
+          createElement(
+            "div",
+            { className: "a13n-pet-pills" },
+            ANCHOR_OPTIONS.map((option) =>
+              createElement(
+                Button,
+                {
+                  key: option.value,
+                  size: "xs",
+                  variant: pet.anchor === option.value ? "default" : "outline",
+                  onClick: () => onUpdate(pet.id, { anchor: option.value }),
+                },
+                zh ? option.zh : option.en,
+              ),
+            ),
+          ),
+        ),
+
+        createElement(
+          "div",
+          { className: "a13n-pet-field-row" },
+          createElement(
+            "span",
+            { className: "a13n-pet-label" },
+            t(language, "Patrol", "自由巡逻"),
+          ),
+          createElement(Switch, {
+            checked: pet.patrol,
+            "aria-label": t(language, "Patrol", "自由巡逻"),
+            onCheckedChange: (patrol) => onUpdate(pet.id, { patrol }),
+          }),
+        ),
+
+        createElement(
+          "div",
+          { className: "a13n-pet-field-row" },
+          createElement(
+            "span",
+            { className: "a13n-pet-label" },
+            t(language, "Activity sync", "状态联动"),
+          ),
+          createElement(Switch, {
+            checked: pet.followActivity,
+            "aria-label": t(language, "Activity sync", "状态联动"),
+            onCheckedChange: (followActivity) =>
+              onUpdate(pet.id, { followActivity }),
+          }),
         ),
       ),
   );
 }
 
-function GlobalSettingsRows({
-  state,
-  language,
-  showStageToggle,
-  onSetStageVisible,
-  onSetSleepAfterMs,
-  onResetDefaults,
-}) {
-  const zh = isZh(language);
+function AddPetModal({ open, language, onClose, onAdd }) {
+  const app = useApp();
+  const speciesList = listSpecies();
+
   return createElement(
-    SettingsSection,
-    { title: t(language, "Preferences", "设置") },
-    showStageToggle &&
-      createElement(
-        SettingsRow,
-        { label: t(language, "Show overlay", "显示桌宠") },
-        createElement(Switch, {
-          checked: state.stageVisible,
-          "aria-label": t(language, "Show overlay", "显示桌宠"),
-          onCheckedChange: onSetStageVisible,
-        }),
-      ),
+    ModalFrame,
+    {
+      open,
+      onOpenChange: (next) => {
+        if (!next) onClose();
+      },
+      title: t(language, "Add pet", "添加宠物"),
+      closeLabel: t(language, "Close", "关闭"),
+      size: "md",
+    },
     createElement(
-      SettingsRow,
-      { label: t(language, "Auto-sleep", "自动休眠") },
-      createElement(
-        "div",
-        { className: "a13n-pet-pills" },
-        SLEEP_PRESETS.map((preset) =>
+      "div",
+      { className: "a13n-pet-picker-list" },
+      speciesList.map((species) =>
+        createElement(
+          "div",
+          { key: species.id, className: "a13n-pet-picker-item" },
+          createElement(
+            "div",
+            { className: "a13n-pet-avatar" },
+            createElement("img", {
+              src: app.assetUrl(species.sprites.idle),
+              alt: speciesName(species, language),
+            }),
+          ),
+          createElement(
+            "span",
+            { className: "a13n-pet-picker-name" },
+            speciesName(species, language),
+          ),
           createElement(
             Button,
             {
-              key: preset.value,
-              size: "xs",
-              variant: state.sleepAfterMs === preset.value ? "default" : "outline",
-              onClick: () => onSetSleepAfterMs(preset.value),
+              size: "sm",
+              onClick: () => {
+                onAdd(species.id);
+                onClose();
+              },
             },
-            zh ? preset.zh : preset.en,
+            t(language, "Place", "放置"),
           ),
         ),
       ),
     ),
-    createElement(
-      SettingsRow,
-      { label: t(language, "Reset", "恢复默认") },
-      createElement(
+  );
+}
+
+function PreferencesModal({
+  open,
+  state,
+  language,
+  onClose,
+  onSetSleepAfterMs,
+  onResetDefaults,
+}) {
+  const zh = isZh(language);
+
+  return createElement(
+    ModalFrame,
+    {
+      open,
+      onOpenChange: (next) => {
+        if (!next) onClose();
+      },
+      title: t(language, "Pet preferences", "偏好设置"),
+      closeLabel: t(language, "Close", "关闭"),
+      size: "md",
+      footer: createElement(
         Button,
-        {
-          size: "xs",
-          variant: "outline",
-          onClick: () => onResetDefaults(language),
-        },
-        t(language, "Reset", "重置"),
+        { size: "sm", onClick: onClose },
+        t(language, "Done", "完成"),
+      ),
+    },
+    createElement(
+      "div",
+      { className: "a13n-pet-modal-body" },
+      createElement(
+        "div",
+        { className: "a13n-pet-field-row" },
+        createElement(
+          "span",
+          { className: "a13n-pet-label" },
+          t(language, "Auto-sleep", "自动休眠"),
+        ),
+        createElement(
+          "div",
+          { className: "a13n-pet-pills" },
+          SLEEP_PRESETS.map((preset) =>
+            createElement(
+              Button,
+              {
+                key: preset.value,
+                size: "xs",
+                variant:
+                  state.sleepAfterMs === preset.value ? "default" : "outline",
+                onClick: () => onSetSleepAfterMs(preset.value),
+              },
+              zh ? preset.zh : preset.en,
+            ),
+          ),
+        ),
+      ),
+      createElement(
+        "div",
+        { className: "a13n-pet-field-row" },
+        createElement(
+          "span",
+          { className: "a13n-pet-label" },
+          t(language, "Restore defaults", "恢复默认"),
+        ),
+        createElement(
+          Button,
+          {
+            size: "xs",
+            variant: "outline",
+            onClick: () => onResetDefaults(language),
+          },
+          t(language, "Reset", "重置"),
+        ),
       ),
     ),
   );
@@ -386,9 +471,12 @@ export function PetManagerPage() {
     resetDefaults,
   } = usePetStore(language);
   const runtimePoses = usePetRuntimePoses();
-  const [expandedId, setExpandedId] = useState(null);
-  const speciesList = listSpecies();
+  const [editingId, setEditingId] = useState(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
   const zh = isZh(language);
+
+  const editingPet = state.pets.find((pet) => pet.id === editingId) ?? null;
 
   return createElement(
     "div",
@@ -400,18 +488,9 @@ export function PetManagerPage() {
         "div",
         { className: "a13n-pet-topbar" },
         createElement(
-          "div",
-          { className: "a13n-pet-topbar-left" },
-          createElement(
-            "h2",
-            { className: "a13n-pet-section-title" },
-            t(language, "Placed", "已放置"),
-          ),
-          createElement(
-            "span",
-            { className: "a13n-pet-count" },
-            String(state.pets.length),
-          ),
+          "span",
+          { className: "a13n-pet-count" },
+          zh ? `${state.pets.length} 只` : `${state.pets.length} pets`,
         ),
         createElement(
           "div",
@@ -429,8 +508,18 @@ export function PetManagerPage() {
           createElement(
             Button,
             {
+              size: "icon-sm",
+              variant: "ghost",
+              "aria-label": t(language, "Preferences", "偏好设置"),
+              onClick: () => setPrefsOpen(true),
+            },
+            createElement(HostIcon, { name: "gear", size: 16 }),
+          ),
+          createElement(
+            Button,
+            {
               size: "sm",
-              onClick: () => addPet(DEFAULT_SPECIES_ID, { language }),
+              onClick: () => setAddOpen(true),
             },
             t(language, "+ Add", "+ 添加"),
           ),
@@ -441,89 +530,108 @@ export function PetManagerPage() {
         ? createElement(
             "div",
             { className: "a13n-pet-empty" },
-            createElement(
-              "span",
-              null,
-              t(language, "No pets placed", "暂无宠物"),
-            ),
+            createElement("span", null, t(language, "No pets yet", "暂无宠物")),
             createElement(
               Button,
               {
-                size: "xs",
-                onClick: () => addPet(DEFAULT_SPECIES_ID, { language }),
+                size: "sm",
+                onClick: () => setAddOpen(true),
               },
-              t(language, "+ Add a13n-chan", "+ 添加 a13n 娘"),
+              t(language, "+ Add", "+ 添加"),
             ),
           )
         : createElement(
             "div",
             { className: "a13n-pet-list" },
-            state.pets.map((pet) =>
-              createElement(PetRow, {
-                key: pet.id,
-                pet,
-                stageVisible: state.stageVisible,
-                livePose: runtimePoses.get(pet.id),
-                expanded: expandedId === pet.id,
-                language,
-                onToggleExpand: () =>
-                  setExpandedId((current) => (current === pet.id ? null : pet.id)),
-                onUpdate: updatePet,
-                onRemove: (id) => {
-                  if (expandedId === id) setExpandedId(null);
-                  removePet(id);
-                },
-              }),
-            ),
-          ),
+            state.pets.map((pet) => {
+              const species = getSpecies(pet.speciesId);
+              const livePose = runtimePoses.get(pet.id);
+              const activeOnStage = state.stageVisible && pet.visible;
+              const displayName =
+                pet.name.trim() || speciesName(species, language);
 
-      createElement(
-        "div",
-        { className: "a13n-pet-group" },
-        createElement(
-          "h2",
-          { className: "a13n-pet-section-title" },
-          t(language, "Species", "种类"),
-        ),
-        createElement(
-          "div",
-          { className: "a13n-pet-species-grid" },
-          speciesList.map((species) =>
-            createElement(
-              "div",
-              { key: species.id, className: "a13n-pet-species-item" },
-              createElement(
+              return createElement(
                 "div",
-                { className: "a13n-pet-avatar" },
-                createElement("img", {
-                  src: app.assetUrl(species.sprites.idle),
-                  alt: speciesName(species, language),
-                }),
-              ),
-              createElement(
-                "span",
-                { className: "a13n-pet-species-name" },
-                speciesName(species, language),
-              ),
-              createElement(
-                Button,
                 {
-                  size: "xs",
-                  variant: "outline",
-                  onClick: () => addPet(species.id, { language }),
+                  key: pet.id,
+                  className: "a13n-pet-row",
+                  "data-hidden": String(!activeOnStage),
                 },
-                zh ? "+ 放置" : "+ Place",
-              ),
-            ),
+                createElement(
+                  "button",
+                  {
+                    type: "button",
+                    className: "a13n-pet-row-trigger",
+                    onClick: () => setEditingId(pet.id),
+                  },
+                  createElement(
+                    "div",
+                    { className: "a13n-pet-avatar" },
+                    createElement("img", {
+                      src: app.assetUrl(species.sprites.idle),
+                      alt: "",
+                    }),
+                  ),
+                  createElement(
+                    "div",
+                    { className: "a13n-pet-info" },
+                    createElement(
+                      "span",
+                      { className: "a13n-pet-name" },
+                      displayName,
+                    ),
+                    createElement(
+                      "span",
+                      { className: "a13n-pet-status" },
+                      createElement("span", {
+                        className: "a13n-pet-dot",
+                        "data-tone": poseTone(
+                          livePose,
+                          pet.visible,
+                          state.stageVisible,
+                        ),
+                        "aria-hidden": true,
+                      }),
+                      poseLabel(
+                        livePose,
+                        pet.visible,
+                        state.stageVisible,
+                        language,
+                      ),
+                    ),
+                  ),
+                ),
+                createElement(Switch, {
+                  checked: pet.visible,
+                  "aria-label": zh ? `显示 ${displayName}` : `Show ${displayName}`,
+                  onCheckedChange: (visible) => updatePet(pet.id, { visible }),
+                }),
+              );
+            }),
           ),
-        ),
-      ),
 
-      createElement(GlobalSettingsRows, {
+      createElement(PetEditModal, {
+        pet: editingPet,
+        stageVisible: state.stageVisible,
+        livePose: editingPet ? runtimePoses.get(editingPet.id) : null,
+        language,
+        onClose: () => setEditingId(null),
+        onUpdate: updatePet,
+        onRemove: removePet,
+      }),
+
+      createElement(AddPetModal, {
+        open: addOpen,
+        language,
+        onClose: () => setAddOpen(false),
+        onAdd: (speciesId) => addPet(speciesId, { language }),
+      }),
+
+      createElement(PreferencesModal, {
+        open: prefsOpen,
         state,
         language,
-        showStageToggle: false,
-        onSetStageVisible: setStageVisible,
+        onClose: () => setPrefsOpen(false),
         onSetSleepAfterMs: setSleepAfterMs,
         onResetDefaults: resetDefaults,
       }),
@@ -536,35 +644,70 @@ export function PetSettingsView() {
   const actions = useHostActions();
   const { state, setStageVisible, setSleepAfterMs, resetDefaults } =
     usePetStore(language);
+  const zh = isZh(language);
 
   return createElement(
     "div",
     { className: "a13n-pet-settings-inner" },
     createElement(
-      "div",
-      { className: "a13n-pet-topbar" },
+      SettingsSection,
+      { title: t(language, "Pets", "宠物") },
       createElement(
-        "h2",
-        { className: "a13n-pet-section-title" },
-        t(language, "Pets", "宠物"),
+        SettingsRow,
+        { label: t(language, "Show overlay", "显示桌宠") },
+        createElement(Switch, {
+          checked: state.stageVisible,
+          "aria-label": t(language, "Show overlay", "显示桌宠"),
+          onCheckedChange: setStageVisible,
+        }),
       ),
       createElement(
-        Button,
-        {
-          size: "xs",
-          variant: "outline",
-          onClick: () => actions.navigateToAppPage("a13n-pet", "pets"),
-        },
-        t(language, "Manage pets", "管理宠物"),
+        SettingsRow,
+        { label: t(language, "Auto-sleep", "自动休眠") },
+        createElement(
+          "div",
+          { className: "a13n-pet-pills" },
+          SLEEP_PRESETS.map((preset) =>
+            createElement(
+              Button,
+              {
+                key: preset.value,
+                size: "xs",
+                variant:
+                  state.sleepAfterMs === preset.value ? "default" : "outline",
+                onClick: () => setSleepAfterMs(preset.value),
+              },
+              zh ? preset.zh : preset.en,
+            ),
+          ),
+        ),
+      ),
+      createElement(
+        SettingsRow,
+        { label: t(language, "Manage pets", "宠物列表") },
+        createElement(
+          Button,
+          {
+            size: "xs",
+            variant: "outline",
+            onClick: () => actions.navigateToAppPage("a13n-pet", "pets"),
+          },
+          t(language, "Open", "打开"),
+        ),
+      ),
+      createElement(
+        SettingsRow,
+        { label: t(language, "Restore defaults", "恢复默认") },
+        createElement(
+          Button,
+          {
+            size: "xs",
+            variant: "outline",
+            onClick: () => resetDefaults(language),
+          },
+          t(language, "Reset", "重置"),
+        ),
       ),
     ),
-    createElement(GlobalSettingsRows, {
-      state,
-      language,
-      showStageToggle: true,
-      onSetStageVisible: setStageVisible,
-      onSetSleepAfterMs: setSleepAfterMs,
-      onResetDefaults: resetDefaults,
-    }),
   );
 }
